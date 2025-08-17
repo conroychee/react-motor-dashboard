@@ -42,15 +42,6 @@ export default function AlertBanner({
     setOpen(true);
   }, [messages]);
 
-  // useEffect(() => {
-  //   if(recoveredMsg == null)
-  //     return;
-
-  //   setAlertMessage(recoveredMsg.recoveredMsg);
-  //   setOpen(true);
-
-  // }, [recoveredMsg]);
-
 
   // Expose show() to parent by returning element + trigger
   return (
