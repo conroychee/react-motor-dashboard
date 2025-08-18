@@ -1,101 +1,72 @@
 // src/components/DateTimeRange.js
-import * as React from "react";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
-import { Stack, TextField } from "@mui/material";
-import { useContext, useState } from "react";
+import { Stack } from "@mui/material";
+import { useContext, useState ,useMemo } from "react";
 import { DateFilterContext } from "../../pages/Home"; // Adjust the import path as necessary
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
 export default function DateTimeRange() {
-    const now = dayjs(); // used for max bounds
-    const endMax = now.add(1, "minute"); // allow end date tiem to be 1 minute later for the end date time
-    const [startDateTime, setStartDateTime] = useState(dayjs().startOf("day"));
-    const [endDateTime, setEndDateTime] = useState(dayjs());
-    const { setStartDateTimeUtc, setEndDateTimeUtc } = useContext(DateFilterContext);
+  const [now, setNow] = useState(() => dayjs());           // mutable "now"
+  const endMax = useMemo(() => now.add(1, "minute"), [now]); // always now+1m
 
-    return (
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <Stack spacing={3} direction="row">
-                <DateTimePicker
+  const [startDateTime, setStartDateTime] = useState(dayjs().startOf("day"));
+  const [endDateTime, setEndDateTime] = useState(dayjs());
+  const { setStartDateTimeUtc, setEndDateTimeUtc } = useContext(DateFilterContext);
 
-                    label="Start Date & Time"
-                    value={startDateTime}
-                    timeSteps={{ minutes: 1, seconds: 0 }}
-                    // Block future & enforce start <= end
-                    disableFuture
-                    maxDateTime={endDateTime && endDateTime.isBefore(now) ? endDateTime : now}
-                    onChange={(v) => {
-                        if (!v) return;
-                        // hard guard in case user types manually
-                        let next = v;
-                        if (next.isAfter(now)) next = now;
-                        if (endDateTime && next.isAfter(endDateTime)) next = endDateTime;
-                        setStartDateTime(next);
-                    }}
-                    onAccept={(v) => {
-                        if (!v) return;
-                        const s = v.isAfter(now) ? now : v;
-                        const clamped = endDateTime && s.isAfter(endDateTime) ? endDateTime : s;
-                        // format as UTC (Z)
-                        setStartDateTimeUtc(clamped.utc().format("YYYY-MM-DDTHH:mm:ss[Z]"));
-                    }}
-                    renderInput={(params) => (
-                        <TextField
-                            {...params}
-                            error={!!(startDateTime && endDateTime && startDateTime.isAfter(endDateTime))}
-                            helperText={
-                                startDateTime && endDateTime && startDateTime.isAfter(endDateTime)
-                                    ? "Start must be before or equal to End"
-                                    : ""
-                            }
-                        />
-                    )}
+  return (
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Stack spacing={3} direction="row">
+        <DateTimePicker
+          label="Start Date & Time"
+          value={startDateTime}
+          timeSteps={{ minutes: 1, seconds: 0 }}
+          disableFuture
+          maxDateTime={endDateTime && endDateTime.isBefore(now) ? endDateTime : now}
+          onOpen={() => setNow(dayjs())} //refresh endMax trigger
+          onChange={(v) => {
+            if (!v) return;
+            let next = v;
+            if (next.isAfter(now)) next = now;
+            if (endDateTime && next.isAfter(endDateTime)) next = endDateTime;
+            setStartDateTime(next);
+          }}
+          onAccept={(v) => {
+            if (!v) return;
+            const s = v.isAfter(now) ? now : v;
+            const clamped = endDateTime && s.isAfter(endDateTime) ? endDateTime : s;
+            setStartDateTimeUtc(clamped.utc().format("YYYY-MM-DDTHH:mm:ss[Z]"));
+          }}
+        />
 
-                />
-
-                <DateTimePicker
-                    label="End Date & Time"
-                    value={endDateTime}
-                    timeSteps={{ minutes: 1, seconds: 0 }}
-                    // Block future & enforce end >= start
-
-                    minDateTime={startDateTime}
-                    maxDateTime={endMax}
-                    onChange={(v) => {
-                        if (!v) return;
-                        let next = v;
-                        if (next.isAfter(endMax)) next = endMax;
-                        if (startDateTime && next.isBefore(startDateTime)) next = startDateTime;
-                        setEndDateTime(next);
-                    }}
-                    onAccept={(v) => {
-                        if (!v) return;
-                        // clamp to [startDateTime, now]
-                        let e = v.isAfter(endMax) ? now : v;
-                        if (startDateTime && e.isBefore(startDateTime)) e = startDateTime;
-                        setEndDateTimeUtc(e.utc().format("YYYY-MM-DDTHH:mm:ss[Z]"));
-
-                    }}
-                    renderInput={(params) => (
-                        <TextField
-                            {...params}
-                            error={!!(startDateTime && endDateTime && endDateTime.isBefore(startDateTime))}
-                            helperText={
-                                startDateTime && endDateTime && endDateTime.isBefore(startDateTime)
-                                    ? "End must be after or equal to Start"
-                                    : ""
-                            }
-                        />
-                    )}
-                />
-            </Stack>
-        </LocalizationProvider>
-    );
+        <DateTimePicker
+          label="End Date & Time"
+          value={endDateTime}
+          timeSteps={{ minutes: 1, seconds: 0 }}
+          minDateTime={startDateTime}
+          maxDateTime={endMax}   //  use refreshed endMax
+          onOpen={() => setNow(dayjs())} // when the datetime picker opened, refresh endMax trigger
+          onChange={(v) => {
+            if (!v) return;
+            let next = v;
+            if (next.isAfter(endMax)) next = endMax;  // clamp to endMax
+            if (startDateTime && next.isBefore(startDateTime)) next = startDateTime;
+            setEndDateTime(next);
+          }}
+          onAccept={(v) => {
+            if (!v) return;
+            let e = v.isAfter(endMax) ? endMax : v;   //clamp using endMax
+            if (startDateTime && e.isBefore(startDateTime)) e = startDateTime;
+            setEndDateTimeUtc(e.utc().format("YYYY-MM-DDTHH:mm:ss[Z]"));
+          }}
+        />
+      </Stack>
+    </LocalizationProvider>
+  );
 }
