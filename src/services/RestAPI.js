@@ -3,7 +3,7 @@ import { DateFilterContext } from '../pages/Home'; // Adjust the import path as 
 
 function RestAPI(url, body) {
 
-    const {startDateTimeUtC, endDateTimeUtc, setData} = useContext(DateFilterContext);
+    const {startDateTimeUtC, endDateTimeUtc, motorValue ,setData} = useContext(DateFilterContext);
 
     useEffect(() => {
         console.log("Fetching data from API...");
@@ -16,7 +16,8 @@ function RestAPI(url, body) {
             },
             body: JSON.stringify({
                 "startDateTime": startDateTimeUtC,
-                "endDateTime": endDateTimeUtc
+                "endDateTime": endDateTimeUtc,
+                "motorList": motorValue // Include motorValue in the request body
             })
         })
             .then((response) => {
@@ -32,7 +33,7 @@ function RestAPI(url, body) {
             .catch((error) => {
                 console.error("Error sending POST request:", error);
             });
-    }, [startDateTimeUtC, endDateTimeUtc]);
+    }, [startDateTimeUtC, endDateTimeUtc, motorValue, setData]);
 
 
 }

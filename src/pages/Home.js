@@ -27,6 +27,7 @@ import dayjs from "dayjs";
 import TableViewIcon from '@mui/icons-material/TableView';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import AlertPane from '../components/Pane/AlertPane';
+import MotorFilter from '../components/Filter/MotorFilter';
 
 const drawerWidth = 240;
 
@@ -100,12 +101,12 @@ export default function PersistentDrawerLeft() {
   const [startDateTimeUtC, setStartDateTimeUtc] = useState(dayjs().startOf("day").format("YYYY-MM-DDTHH:mm:ss[Z]"));
   const [endDateTimeUtc, setEndDateTimeUtc] = useState(dayjs().format("YYYY-MM-DDTHH:mm:ss[Z]"));
   const [data, setData] = useState(null);  // Store fetched data
-
+  const [motorValue, setMotorValue] = useState([]); // array of motor for request 
 
   const motorCtx = useMemo(() => ({ messages, setMessages, recoveredMsg, setRecoveredMsg }), [messages, recoveredMsg]);
   const dateCtx = useMemo(
-    () => ({ startDateTimeUtC, setStartDateTimeUtc, endDateTimeUtc, setEndDateTimeUtc, data, setData }),
-    [startDateTimeUtC, endDateTimeUtc, data]
+    () => ({ startDateTimeUtC, setStartDateTimeUtc, endDateTimeUtc, setEndDateTimeUtc, data, setData, motorValue, setMotorValue }),
+    [startDateTimeUtC, endDateTimeUtc, data, motorValue]
   );
 
   const showMotor = () => {
@@ -206,6 +207,7 @@ export default function PersistentDrawerLeft() {
           <section key="daily">
             <DateFilterContext.Provider value={dateCtx}>
               <DateFilter />
+              <MotorFilter />
               <RestAPI />
               <ColumnBar />
             </DateFilterContext.Provider>

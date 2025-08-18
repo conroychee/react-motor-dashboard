@@ -13,36 +13,6 @@ import { DateFilterContext } from "../../pages/Home"; // Adjust the import path 
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-//export const DateFilterContext = React.createContext(); // context for date in rest api call
-
-// export default function DateTimeRange() {
-//     const [startDateTime, setStartDateTime] = useState(dayjs().startOf("day"));
-//     const [endDateTime, setEndDateTime] = useState(dayjs());
-//     const { setStartDateTimeUtc, setEndDateTimeUtc} = useContext(DateFilterContext);
-
-//     return (
-//         <LocalizationProvider dateAdapter={AdapterDayjs}>
-//             <Stack spacing={3} direction="row">
-//                 <DateTimePicker
-//                     label="Start Date & Time"
-//                     value={startDateTime}
-//                     onChange={(startValue) => setStartDateTime(startValue)}
-//                     onAccept={(startValue) => setStartDateTimeUtc(startValue.format("YYYY-MM-DDTHH:mm:ss[Z]"))}
-//                     renderInput={(params) => <TextField {...params} />}
-//                 />
-
-//                 <DateTimePicker
-//                     label="End Date & Time"
-//                     value={endDateTime}
-//                     onChange={(endValue) => setEndDateTime(endValue)}
-//                     onAccept={(endValue) => setEndDateTimeUtc(endValue.format("YYYY-MM-DDTHH:mm:ss[Z]"))}
-//                     renderInput={(params) => <TextField {...params} />}
-//                 />
-//             </Stack>
-//         </LocalizationProvider>
-//     );
-
-// }
 export default function DateTimeRange() {
     const now = dayjs(); // used for max bounds
     const endMax = now.add(1, "minute"); // allow end date tiem to be 1 minute later for the end date time
