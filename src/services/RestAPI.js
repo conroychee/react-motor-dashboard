@@ -1,7 +1,7 @@
 import { useEffect, useContext } from 'react';
 import { DateFilterContext } from '../pages/Home'; // Adjust the import path as necessary
 
-function RestAPI(url, body) {
+function RestAPI() {
 
     const {startDateTimeUtC, endDateTimeUtc, motorValue ,setData} = useContext(DateFilterContext);
 
